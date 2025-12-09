@@ -1,0 +1,45 @@
+extends layout
+
+block content
+  h1= title
+  h2 登录页面
+  form(id='loginForm', method='POST', action='/account/login')
+    div
+      label(for='account') 账号:
+      input#account(type='text', name='account', required)
+    div
+      label(for='pwd') 密码:
+      input#pwd(type='password', name='pwd', required)
+    div
+      button(type='submit') 登录
+    div
+      p 还没有账号？
+      a(href='/account/register') 立即注册
+  script.
+    document.getElementById('loginForm').onsubmit = async function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const data = Object.fromEntries(formData.entries());
+      
+      try {
+        const response = await fetch('/account/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+          localStorage.setItem('token', result.token);
+          localStorage.setItem('userInfo', JSON.stringify(result.userInfo));
+          alert('登录成功！');
+          window.location.href = '/account/userlist';
+        } else {
+          alert('登录失败：' + result.message);
+        }
+      } catch (error) {
+        alert('请求错误：' + error.message);
+      }
+    }

@@ -1,0 +1,67 @@
+extends layout
+
+block content
+  h1= title
+  h2 用户列表
+  button#logoutBtn(type='button') 退出登录
+  table
+    thead
+      tr
+        th ID
+        th 账号
+        th 用户名
+    tbody#userList
+      tr
+        td(colspan='3') 加载中...
+  script.
+    // 检查是否有token
+    const token = localStorage.getItem('token');
+    if (!token) {
+      alert('请先登录！');
+      window.location.href = '/account/login';
+    }
+    
+    // 获取用户列表
+    async function fetchUserList() {
+      try {
+        const response = await fetch('/account/api/userlist', {
+          headers: {
+            'Authorization': 'Bearer ' + token
+          }
+        });
+        
+        if (!response.ok) {
+          throw new Error('获取用户列表失败');
+        }
+        
+        const users = await response.json();
+        const tbody = document.getElementById('userList');
+        tbody.innerHTML = '';
+        
+        users.forEach(user => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${user.id}</td>
+            <td>${user.account}</td>
+            <td>${user.name}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (error) {
+        alert('获取用户列表失败：' + error.message);
+        localStorage.removeItem('token');
+        localStorage.removeItem('userInfo');
+        window.location.href = '/account/login';
+      }
+    }
+    
+    // 退出登录
+    document.getElementById('logoutBtn').onclick = function() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('userInfo');
+      alert('已退出登录');
+      window.location.href = '/account/login';
+    }
+    
+    // 页面加载时获取用户列表
+    window.onload = fetchUserList;

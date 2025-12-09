@@ -1,0 +1,20 @@
+[
+  {
+    "account": "admin",
+    "pwd": "admin",
+    "name": "管理员",
+    "id": 1
+  },
+  {
+    "account": "user",
+    "pwd": "user",
+    "name": "用户",
+    "id": 2
+  },
+  {
+    "account": "wwww",
+    "pwd": "123456",
+    "name": "wwww",
+    "id": 1765280339432
+  }
+]
